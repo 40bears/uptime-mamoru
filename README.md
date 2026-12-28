@@ -4,6 +4,8 @@ Small, self-hosted uptime monitoring with public status pages. Open source under
 
 ![Monitor list](site/public/dashboard.png)
 
+The app is available in English and Japanese. Use the switch at the top of any screen. Alert language is set under Settings.
+
 ## Run
 
 Needs Node.js 22.13 or newer.

@@ -1,4 +1,11 @@
 import nodemailer from 'nodemailer';
+import { getSetting } from './db.js';
+import { translate, translateMessage } from './i18n.js';
+
+const SENTENCES = {
+  en: (name, status, message) => `${name} is ${status}: ${message}`,
+  ja: (name, status, message) => `${name}: ${{ up: '復旧しました', down: '停止しています', expiring: '証明書の期限が近づいています' }[status]}（${message}）`,
+};
 
 async function post(url, body) {
   const res = await fetch(url, {
@@ -10,9 +17,11 @@ async function post(url, body) {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }
 
-export async function send(channel, alert) {
+// Webhooks always get the English values, so programs can rely on them.
+export async function send(channel, alert, lang = 'en') {
   const { config, type } = channel;
-  const line = `${alert.monitor} is ${alert.status}: ${alert.message}`;
+  const name = alert.monitorId === 0 ? translate(lang, alert.monitor) : alert.monitor;
+  const line = SENTENCES[lang](name, alert.status, translateMessage(lang, alert.message));
   if (type === 'slack') return post(config.url, { text: line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') });
   if (type === 'discord') return post(config.url, { content: line.slice(0, 2000), allowed_mentions: { parse: [] } });
   if (type === 'telegram') {
@@ -30,7 +39,7 @@ export async function send(channel, alert) {
     return transport.sendMail({
       from: config.from,
       to: config.to,
-      subject: `${alert.monitor} is ${alert.status}`,
+      subject: lang === 'ja' ? line.replace(/（.*）$/s, '') : `${alert.monitor} is ${alert.status}`,
       text: `${line}\n${alert.at}`,
     });
   }
@@ -39,8 +48,9 @@ export async function send(channel, alert) {
 
 export async function notifyAll(db, alert) {
   const channels = db.prepare('SELECT * FROM channels').all();
+  const lang = getSetting(db, 'alert_lang') ?? 'en';
   const results = await Promise.allSettled(
-    channels.map((row) => send({ ...row, config: JSON.parse(row.config) }, alert)),
+    channels.map((row) => send({ ...row, config: JSON.parse(row.config) }, alert, lang)),
   );
   results.forEach((r, i) => {
     if (r.status === 'rejected') console.error(`Alert to "${channels[i].name}" failed: ${r.reason.message}`);

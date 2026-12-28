@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { createApp } from '../src/app.js';
 import { createMonitor, getMonitor } from '../src/monitors.js';
 import { validateMonitor } from '../src/validate.js';
+import { readFileSync } from 'node:fs';
+import { JA, translateMessage } from '../src/i18n.js';
+import { send } from '../src/notify.js';
 
 async function start() {
   const alerts = [];
@@ -115,4 +118,41 @@ test('API responses share one shape', async () => {
   assert.equal((await call('/api/v1/monitors', { method: 'POST', body: 'null' })).error.code, 'invalid_json');
   assert.equal((await call('/api/v1/monitors', {}, 'bad')).status, 401);
   app.close();
+});
+
+test('every interface string has a Japanese translation', () => {
+  const source = readFileSync(new URL('../src/views.js', import.meta.url), 'utf8');
+  const keys = [...source.matchAll(/\bt\('([^']+)'/g)].map((m) => m[1]);
+  assert.ok(keys.length > 50);
+  assert.deepEqual(keys.filter((key) => !Object.hasOwn(JA, key)), []);
+  assert.equal(translateMessage('ja', 'Name is required'), '名前を入力してください');
+});
+
+test('language follows the browser until the switch is used', async () => {
+  const { app, base } = await start();
+  const open = (path, headers = {}) => fetch(base + path, { redirect: 'manual', headers });
+  assert.match(await (await open('/setup', { 'accept-language': 'ja-JP' })).text(), /パスワードを作成/);
+  assert.match(await (await open('/setup')).text(), /Create your password/);
+  const chosen = await open('/setup?code=abc&lang=ja');
+  assert.equal(chosen.headers.get('location'), '/setup?code=abc');
+  assert.match(chosen.headers.get('set-cookie'), /^um_lang=ja/);
+  assert.match(await (await open('/setup', { cookie: 'um_lang=en', 'accept-language': 'ja' })).text(), /Create your password/);
+  // The switch must never send someone to another site.
+  assert.ok(!(await open('/.//example.com?lang=ja')).headers.get('location').startsWith('//'));
+  app.close();
+});
+
+test('alerts use the chosen language, webhooks stay in English', async () => {
+  const bodies = [];
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url, options) => { bodies.push(JSON.parse(options.body)); return { ok: true }; };
+  const alert = { monitor: 'API', monitorId: 1, status: 'down', message: 'No reply', at: '' };
+  try {
+    await send({ type: 'discord', config: { url: 'http://x' } }, alert, 'ja');
+    await send({ type: 'webhook', config: { url: 'http://x' } }, alert, 'ja');
+  } finally {
+    globalThis.fetch = original;
+  }
+  assert.equal(bodies[0].content, 'API: 停止しています（応答がありません）');
+  assert.deepEqual(bodies[1], alert);
 });

@@ -11,7 +11,10 @@
 <meta property="og:locale" content="ja_JP">
 <meta property="og:url" content="https://uptime-mamoru.40bears.com/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="ja" href="https://uptime-mamoru.40bears.com/">
+<link rel="alternate" hreflang="en" href="https://uptime-mamoru.40bears.com/en/">
+<link rel="alternate" hreflang="x-default" href="https://uptime-mamoru.40bears.com/en/">
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header>
@@ -19,6 +22,7 @@
   <nav>
     <a href="https://github.com/40bears/uptime-mamoru">GitHub</a>
     <a href="https://www.npmjs.com/package/uptime-mamoru">npm</a>
+    <span class="lang"><a href="/en/" lang="en" hreflang="en">English</a> <a href="/" lang="ja" hreflang="ja" aria-current="page">日本語</a></span>
   </nav>
 </header>
 
@@ -28,7 +32,7 @@
   <pre><code>npx uptime-mamoru</code></pre>
   <p class="need">Node.js 22.13以降が必要です。</p>
 
-  <img src="dashboard.png" width="1640" height="900" alt="監視一覧の画面。5件の監視項目と直近の結果が並び、1件が停止中です（画面は英語表示）">
+  <img src="/dashboard-ja.png" width="1640" height="900" alt="監視一覧の画面。5件の監視項目と直近の結果が並び、1件が停止中です">
 
   <h2>監視できるもの</h2>
   <table>
@@ -45,7 +49,7 @@
   <p>メール、Slack、Discord、Telegram、Webhookに通知できます。</p>
 
   <h2>利用者向けのステータスページ</h2>
-  <img src="status.png" width="1640" height="1000" alt="公開ステータスページの画面。3件のサービスの過去30日間の状況を表示しています（画面は英語表示）">
+  <img src="/status-ja.png" width="1640" height="1000" alt="公開ステータスページの画面。3件のサービスの過去30日間の状況を表示しています">
 
   <h2>Dockerで動かす</h2>
   <pre><code>git clone https://github.com/40bears/uptime-mamoru
@@ -54,7 +58,7 @@ docker build -t uptime-mamoru .
 docker run -p 3300:3300 -v mamoru:/data uptime-mamoru</code></pre>
 
   <h2>導入前にご確認ください</h2>
-  <p>監視は1台のサーバーから行うため、複数の地域から障害を確認することはできません。そのサーバーが停止すると監視も止まります。管理者アカウントは1つで、当番管理の機能はありません。これらが必要な場合は、クラウド型のサービスをおすすめします。また、アプリの画面は現在英語のみです。</p>
+  <p>監視は1台のサーバーから行うため、複数の地域から障害を確認することはできません。そのサーバーが停止すると監視も止まります。管理者アカウントは1つで、当番管理の機能はありません。これらが必要な場合は、クラウド型のサービスをおすすめします。</p>
 </main>
 
 <footer>

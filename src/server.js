@@ -5,6 +5,8 @@ import * as views from './views.js';
 import * as store from './monitors.js';
 import { send } from './notify.js';
 import { ValidationError, validateChannel, validateMonitor, validatePage } from './validate.js';
+import { context, LANGUAGES, preferredLanguage, t, language } from './i18n.js';
+import { getSetting, setSetting } from './db.js';
 
 const css = readFileSync(new URL('./style.css', import.meta.url));
 const MAX_REQUEST = 64 * 1024;
@@ -98,6 +100,8 @@ export function createServer({ db, scheduler, setupCode }) {
     else if (++entry.count > 10) throw new HttpError(429, 'rate_limited', 'Too many attempts. Wait a minute.');
   }
 
+  const alertLanguage = () => getSetting(db, 'alert_lang') ?? 'en';
+
   function findMonitor(id) {
     const monitor = store.getMonitor(db, Number(id));
     if (!monitor) throw new HttpError(404, 'not_found', 'Not found');
@@ -159,6 +163,15 @@ export function createServer({ db, scheduler, setupCode }) {
     if (path === '/style.css' && get) return reply(res, 200, css, 'text/css; charset=utf-8', { 'cache-control': 'max-age=3600' });
     if (path.startsWith('/api/')) return api(req, res, path);
 
+    const chosen = url.searchParams.get('lang');
+    if (get && Object.hasOwn(LANGUAGES, chosen ?? '') && !path.startsWith('/push/')) {
+      url.searchParams.delete('lang');
+      // Collapsing leading slashes keeps the redirect on this site.
+      return redirect(res, path.replace(/^\/+/, '/') + url.search, {
+        'set-cookie': `um_lang=${chosen}; Path=/; SameSite=Lax; Max-Age=31536000`,
+      });
+    }
+
     const push = path.match(/^\/push\/([\w-]+)$/);
     if (push) {
       if (!scheduler.beat(push[1])) throw new HttpError(404, 'not_found', 'Not found');
@@ -177,6 +190,7 @@ export function createServer({ db, scheduler, setupCode }) {
       else if ((form.password ?? '').length < 10) error = 'Use at least 10 characters.';
       if (error) return reply(res, 400, views.authPage({ mode: 'setup', error, code: form.code }));
       auth.setPassword(db, form.password);
+      setSetting(db, 'alert_lang', language());
       return redirect(res, '/', { 'set-cookie': sessionCookie(req, auth.createSession(db)) });
     }
 
@@ -284,10 +298,11 @@ export function createServer({ db, scheduler, setupCode }) {
       }
       try {
         await send({ ...row, config: JSON.parse(row.config) },
-          { monitor: 'Test monitor', monitorId: 0, status: 'down', message: 'This is a test alert', at: new Date().toISOString() });
-        return page(views.channelsPage({ csrf, channels: channels(), message: `Test sent to ${row.name}.` }));
+          { monitor: 'Test monitor', monitorId: 0, status: 'down', message: 'This is a test alert', at: new Date().toISOString() },
+          alertLanguage());
+        return page(views.channelsPage({ csrf, channels: channels(), message: t('Test sent to {name}.', { name: row.name }) }));
       } catch (error) {
-        return page(views.channelsPage({ csrf, channels: channels(), error: `Test failed: ${error.message}` }), 502);
+        return page(views.channelsPage({ csrf, channels: channels(), error: t('Test failed: {reason}', { reason: error.message }) }), 502);
       }
     }
 
@@ -308,14 +323,19 @@ export function createServer({ db, scheduler, setupCode }) {
       return redirect(res, '/pages');
     }
 
-    if (path === '/settings' && get) return page(views.settingsPage({ csrf }));
-    if (path === '/settings/api-key' && !get) return page(views.settingsPage({ csrf, apiKey: auth.createApiKey(db) }));
+    const settings = (extra) => views.settingsPage({ csrf, alertLang: alertLanguage(), ...extra });
+    if (path === '/settings' && get) return page(settings({}));
+    if (path === '/settings/alert-language' && !get) {
+      if (Object.hasOwn(LANGUAGES, form.language ?? '')) setSetting(db, 'alert_lang', form.language);
+      return redirect(res, '/settings');
+    }
+    if (path === '/settings/api-key' && !get) return page(settings({ apiKey: auth.createApiKey(db) }));
     if (path === '/settings/password' && !get) {
       throttle(req);
       let error;
       if (!auth.verifyPassword(db, form.current ?? '')) error = 'Current password is wrong.';
       else if ((form.password ?? '').length < 10) error = 'Use at least 10 characters.';
-      if (error) return page(views.settingsPage({ csrf, error }), 400);
+      if (error) return page(settings({ error }), 400);
       auth.setPassword(db, form.password);
       return redirect(res, '/login');
     }
@@ -327,7 +347,15 @@ export function createServer({ db, scheduler, setupCode }) {
     throw new HttpError(404, 'not_found', 'Not found');
   }
 
-  return http.createServer((req, res) => {
+  // The switch needs an address that can be opened again, not a form action.
+  const reopenable = (url) => url
+    .replace(/^\/+/, '/')
+    .replace(/^\/(channels|pages)\/\d+\/\w+.*$/, '/$1')
+    .replace(/^\/monitors\/(\d+)\/(pause|delete).*$/, '/monitors/$1')
+    .replace(/^\/settings\/.*$/, '/settings')
+    .replace(/^\/(login|logout)$/, '/');
+
+  return http.createServer((req, res) => context.run({ lang: preferredLanguage(req), here: reopenable(req.url) }, () => {
     handle(req, res).catch((error) => {
       const invalid = error instanceof ValidationError;
       const status = invalid ? 400 : error.status ?? 500;
@@ -338,5 +366,5 @@ export function createServer({ db, scheduler, setupCode }) {
       if (req.url.startsWith('/api/') || req.url.startsWith('/push/')) return json(res, status, null, { code, message });
       reply(res, status, views.messagePage(message));
     });
-  });
+  }));
 }
