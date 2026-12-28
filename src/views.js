@@ -150,9 +150,9 @@ export function channelsPage({ csrf, channels, error, message, values: v = {} })
 <div class="title"><h1>Alerts</h1></div>
 ${notice(error)}${message ? html`<p class="ok" role="status">${message}</p>` : ''}
 ${channels.length === 0 ? html`<p class="empty">No alert channels yet.</p>` : html`<table>
-${channels.map((c) => html`<tr><td><strong>${c.name}</strong></td><td>${CHANNEL_TYPES[c.type]}</td><td class="actions">
+${channels.map((c) => html`<tr><td><strong>${c.name}</strong></td><td>${CHANNEL_TYPES[c.type]}</td><td><div class="actions">
 <form method="post" action="/channels/${c.id}/test">${csrfField(csrf)}<button>Send test</button></form>
-<form method="post" action="/channels/${c.id}/delete">${csrfField(csrf)}<button>Remove</button></form></td></tr>`)}
+<form method="post" action="/channels/${c.id}/delete">${csrfField(csrf)}<button>Remove</button></form></div></td></tr>`)}
 </table>`}
 <form method="post" class="channel">
 <h2>Add channel</h2>${csrfField(csrf)}
@@ -176,8 +176,8 @@ export function pagesPage({ csrf, pages, monitors, error, values: v = {} }) {
 <div class="title"><h1>Status pages</h1></div>
 ${notice(error)}
 ${pages.length === 0 ? html`<p class="empty">No status pages yet.</p>` : html`<table>
-${pages.map((p) => html`<tr><td><strong>${p.title}</strong></td><td><a href="/status/${p.slug}">/status/${p.slug}</a></td><td class="actions">
-<form method="post" action="/pages/${p.id}/delete">${csrfField(csrf)}<button>Remove</button></form></td></tr>`)}
+${pages.map((p) => html`<tr><td><strong>${p.title}</strong></td><td><a href="/status/${p.slug}">/status/${p.slug}</a></td><td><div class="actions">
+<form method="post" action="/pages/${p.id}/delete">${csrfField(csrf)}<button>Remove</button></form></div></td></tr>`)}
 </table>`}
 <form method="post">
 <h2>Add page</h2>${csrfField(csrf)}
