@@ -1,0 +1,19 @@
+{
+  "name": "uptime-mamoru",
+  "version": "0.1.0",
+  "description": "Small self-hosted uptime monitoring with status pages",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "uptime-mamoru": "bin/uptime-mamoru.js" },
+  "files": ["bin", "src"],
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node bin/uptime-mamoru.js",
+    "test": "node --test --disable-warning=ExperimentalWarning"
+  },
+  "dependencies": { "nodemailer": "^11.4.1" },
+  "repository": { "type": "git", "url": "git+https://github.com/40bears/uptime-mamoru.git" },
+  "homepage": "https://uptime-mamoru.40bears.com",
+  "bugs": "https://github.com/40bears/uptime-mamoru/issues",
+  "keywords": ["uptime", "monitoring", "status-page", "self-hosted"]
+}

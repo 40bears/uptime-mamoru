@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uptime Mamoru: open source uptime monitoring</title>
+<meta name="description" content="Self-hosted uptime monitoring and status pages. Open source, MIT licensed.">
+<link rel="canonical" href="https://uptime-mamoru.40bears.com/">
+<meta property="og:title" content="Uptime Mamoru">
+<meta property="og:description" content="Self-hosted uptime monitoring and status pages. Open source.">
+<meta property="og:url" content="https://uptime-mamoru.40bears.com/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <strong>Uptime Mamoru</strong>
+  <nav>
+    <a href="https://github.com/40bears/uptime-mamoru">GitHub</a>
+    <a href="https://www.npmjs.com/package/uptime-mamoru">npm</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Know when your site is down.</h1>
+  <p class="lead">Open source uptime monitoring and status pages that run on your own server.</p>
+  <pre><code>npx uptime-mamoru</code></pre>
+  <p class="need">Needs Node.js 22.13 or newer.</p>
+
+  <img src="dashboard.png" width="1640" height="900" alt="The monitor list: five monitors with their recent checks, one of them down">
+
+  <h2>What it checks</h2>
+  <table>
+    <tr><th>HTTP(s)</th><td>Status code and certificate expiry</td></tr>
+    <tr><th>Keyword</th><td>Text that must, or must not, be on a page</td></tr>
+    <tr><th>JSON value</th><td>One field in an API response</td></tr>
+    <tr><th>TCP port</th><td>Databases, mail servers, anything that listens</td></tr>
+    <tr><th>Ping</th><td>Hosts and network devices</td></tr>
+    <tr><th>DNS record</th><td>A, AAAA, CNAME, MX, NS and TXT</td></tr>
+    <tr><th>Heartbeat</th><td>Backups and scheduled jobs that report in</td></tr>
+  </table>
+
+  <h2>Where it alerts</h2>
+  <p>Email, Slack, Discord, Telegram or any webhook.</p>
+
+  <h2>A status page for your users</h2>
+  <img src="status.png" width="1640" height="1000" alt="A public status page showing three services and their last 30 days">
+
+  <h2>Run it with Docker</h2>
+  <pre><code>git clone https://github.com/40bears/uptime-mamoru
+cd uptime-mamoru
+docker build -t uptime-mamoru .
+docker run -p 3300:3300 -v mamoru:/data uptime-mamoru</code></pre>
+
+  <h2>Before you choose it</h2>
+  <p>It checks from one server, so it cannot confirm an outage from several regions, and if that server goes offline nothing is checked. There is one admin account and no on-call scheduling. If you need those, a hosted service will suit you better.</p>
+</main>
+
+<footer>
+  <a href="https://github.com/40bears/uptime-mamoru/blob/main/LICENSE">MIT license</a>
+  <a href="https://github.com/40bears/uptime-mamoru/issues">Report a problem</a>
+  <a href="https://40bears.com">40bears</a>
+</footer>
+</body>
+</html>
