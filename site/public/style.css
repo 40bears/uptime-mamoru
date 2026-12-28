@@ -1,7 +1,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: #fff; color: #000; font: 17px/1.8 system-ui, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Noto Sans JP", sans-serif; line-break: strict; }
 header, main, footer { max-width: 860px; margin: 0 auto; padding: 0 22px; }
-header { display: flex; justify-content: space-between; padding-top: 20px; padding-bottom: 20px; border-bottom: 1px solid #000; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; white-space: nowrap; padding-top: 20px; padding-bottom: 20px; border-bottom: 1px solid #000; }
 nav { display: flex; gap: 20px; }
 a { color: inherit; }
 header a { text-decoration: none; }
